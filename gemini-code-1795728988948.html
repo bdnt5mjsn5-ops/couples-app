@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#F8F9FA" />
+  <title>Alex & Sam — Couples App</title>
+  <style>
+    :root {
+      --bg: #F8F9FA;
+      --card: #FFFFFF;
+      --border: #E5E7EB;
+      --text-main: #111827;
+      --text-muted: #6B7280;
+      --indigo: #4F46E5;
+      --indigo-light: #EEF2FF;
+      --green: #10B981;
+      --pink: #EC4899;
+      --pink-light: #FCE7F3;
+      --yellow-light: #FEF3C7;
+      --yellow-text: #92400E;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: #E5E7EB;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    /* Mobile App Container */
+    .app-shell {
+      width: 100%;
+      max-width: 430px;
+      background-color: var(--bg);
+      min-height: 100vh;
+      position: relative;
+      padding-bottom: 96px;
+      overflow-x: hidden;
+    }
+
+    .screen {
+      display: none;
+      padding: 24px 20px 16px;
+      animation: fadeIn 0.15s ease-in-out;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0.6; transform: translateY(2px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Typography */
+    h1 {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 16px;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    /* Standard Cards */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    /* Top Header (Home) */
+    .home-header {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+    }
+
+    .home-header h2 {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .home-header p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .avatar-wrap {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      background: #E5E7EB;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+
+    .status-dot {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 11px;
+      height: 11px;
+      background: var(--green);
+      border: 2px solid #FFFFFF;
+      border-radius: 50%;
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      width: 100%;
+      height: 38px;
+      border: none;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.15s;
+    }
+
+    .btn:active { opacity: 0.8; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-indigo { background: var(--indigo); color: #fff; }
+    .btn-indigo-soft { background: var(--indigo-light); color: var(--indigo); }
+    .btn-gray { background: #F3F4F6; color: #1F2937; }
+
+    .input-box {
+      width: 100%;
+      height: 38px;
+      background: #F3F4F6;
+      border: 1px solid #D1D5DB;
+      border-radius: 8px;
+      padding: 0 12px;
+      font-size: 13px;
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .input-box:focus {
+      border-color: var(--indigo);
+      background: #fff;
+    }
+
+    /* Home Specific */
+    .garden-row {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .icon-box {
+      width: 56px;
+      height: 56px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      flex-shrink: 0;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #E5E7EB;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.3s ease;
+    }
+
+    .timer-display {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--indigo);
+      margin: 4px 0 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .saved-reply {
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--text-main);
+      background: #F9FAFB;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border-left: 3px solid var(--indigo);
+    }
+
+    /* Memories Specific */
+    .h-scroll {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin: 0 -20px 16px;
+      padding-left: 20px;
+      padding-right: 20px;
+      scrollbar-width: none;
+    }
+    .h-scroll::-webkit-scrollbar { display: none; }
+
+    .note-card {
+      min-width: 235px;
+      padding: 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.4;
+      display: flex;
+      align-items: center;
+      text-align: center;
+    }
+
+    .milestone-img {
+      width: 100%;
+      height: 120px;
+      background: #E5E7EB;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 11px;
+      font-size: 11px;
+      font-weight: 700;
+      margin-top: 8px;
+    }
+
+    /* Dates Specific */
+    .segmented {
+      background: #F3F4F6;
+      padding: 4px;
+      border-radius: 10px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      margin-bottom: 16px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      padding: 8px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: #FFFFFF;
+      color: var(--text-main);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    }
+
+    .randomizer-card {
+      background: var(--indigo-light);
+      border: 1px solid #C7D2FE;
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+      cursor: pointer;
+    }
+
+    /* Us Specific */
+    .lang-row {
+      margin-top: 12px;
+    }
+    .lang-row span {
+      font-size: 12px;
+      font-weight: 500;
+      color: #374151;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 430px;
+      height: 76px;
+      background: #FFFFFF;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      align-items: center;
+      padding-bottom: 8px;
+      z-index: 50;
+    }
+
+    .nav-item {
+      background: none;
+      border: none;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      padding: 12px 0;
+    }
+
+    .nav-item.active {
+      color: #9CA3AF;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- TAB 1: HOME -->
+    <div id="tab-home" class="screen active">
+      <div class="home-header">
+        <div>
+          <h2>Alex & Sam</h2>
+          <p>Day 412 Together</p>
+        </div>
+        <div class="avatar-wrap">
+          👤
+          <span class="status-dot"></span>
+        </div>
+      </div>
+
+      <!-- Card A: Garden -->
+      <div class="card">
+        <div class="garden-row">
+          <div class="icon-box" style="background:#E1F5FE;">🌱</div>
+          <div style="flex:1;">
+            <div style="font-size:16px; font-weight:700;">Our Garden</div>
+            <div id="garden-level" style="font-size:12px; color:var(--text-muted); margin-top:2px;">Level 4 Sprout • 65/100 XP</div>
+            <div class="progress-track">
+              <div id="garden-bar" class="progress-fill" style="width:65%; background:var(--green);"></div>
+            </div>
+          </div>
+        </div>
+        <button class="btn btn-green" onclick="waterPlant()">Water Plant (+5 XP)</button>
+      </div>
+
+      <!-- Card B: Micro-Moment -->
+      <div class="card">
+        <div class="section-label">DAILY MICRO-MOMENT</div>
+        <div style="font-size:15px; font-weight:600; margin-bottom:12px;">What made you smile about us today?</div>
+        <form onsubmit="saveMoment(event)" style="display:flex; gap:8px;">
+          <input id="moment-input" class="input-box" type="text" placeholder="Tap to reply..." />
+          <button type="submit" class="btn btn-indigo" style="width:72px;">Send</button>
+        </form>
+        <div id="moment-display" class="saved-reply" style="display:none;"></div>
+      </div>
+
+      <!-- Card C: Pomodoro -->
+      <div class="card">
+        <div style="font-size:14px; font-weight:700;">Focus Session</div>
+        <div id="timer-text" class="timer-display">25:00</div>
+        <div class="btn-row">
+          <button id="timer-btn" class="btn btn-indigo" onclick="toggleTimer()">Start Session</button>
+          <button class="btn btn-indigo-soft" onclick="setBreak()">Request Break</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: MEMORIES -->
+    <div id="tab-memories" class="screen">
+      <h1>Our Story & Memories</h1>
+
+      <div class="section-label">APPRECIATION</div>
+      <div class="h-scroll">
+        <div class="note-card" style="background:var(--yellow-light); color:var(--yellow-text);">
+          I love how you make coffee for us every morning without asking.
+        </div>
+        <div class="note-card" style="background:var(--pink-light); color:#9D174D;">
+          Your laugh when we play video games together always makes my day.
+        </div>
+      </div>
+
+      <div class="section-label">MILESTONES</div>
+      <div class="card">
+        <div class="milestone-img">📷 Photo Placeholder</div>
+        <div style="font-size:15px; font-weight:700;">First Trip to Maine</div>
+        <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">October 14, 2024</div>
+        <span class="pill" style="background:var(--indigo-light); color:var(--indigo);">Milestone</span>
+      </div>
+    </div>
+
+    <!-- TAB 3: DATES -->
+    <div id="tab-dates" class="screen">
+      <h1>Date Night & Play</h1>
+
+      <div class="segmented">
+        <button id="seg-ideas" class="seg-btn active" onclick="switchDateTab('ideas')">Future Ideas</button>
+        <button id="seg-log" class="seg-btn" onclick="switchDateTab('log')">Date Log</button>
+      </div>
+
+      <div id="date-ideas-view">
+        <div class="randomizer-card" onclick="rollRandomDate()">
+          <div class="icon-box" style="width:44px; height:44px; background:#E0E7FF; font-size:20px;">🎲</div>
+          <div>
+            <div style="font-size:14px; font-weight:700; color:#3730A3;">Can't decide on a date?</div>
+            <div id="random-date-result" style="font-size:12px; color:#4338CA; margin-top:2px;">Tap here to pick a random idea</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <span class="pill" style="background:var(--yellow-light); color:var(--yellow-text); margin-top:0; margin-bottom:8px;">DUO GAME</span>
+          <div style="font-size:15px; font-weight:700;">Co-Op Relationship Trivia</div>
+          <div style="font-size:13px; color:var(--text-muted); margin:4px 0 12px;">Test how well you know each other's childhood memories.</div>
+          <button class="btn btn-indigo" onclick="alert('Trivia session ready! (We can build this sub-screen in v2)')">Start Game Session</button>
+        </div>
+
+        <div class="card" style="display:flex; align-items:center; gap:12px;">
+          <div class="icon-box" style="width:48px; height:48px; background:var(--pink-light); font-size:22px;">🍕</div>
+          <div>
+            <div style="font-size:15px; font-weight:700;">Homemade Pizza Night</div>
+            <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">Saved by Sam • Cooking Together</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="date-log-view" style="display:none;">
+        <div class="card">
+          <div style="font-size:15px; font-weight:700;">Sunset Picnic at the Park</div>
+          <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">Logged Nov 18 • ⭐⭐⭐⭐⭐</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: US -->
+    <div id="tab-us" class="screen">
+      <h1>Us & Insights</h1>
+
+      <div class="card">
+        <div style="font-size:11px; font-weight:700; color:var(--indigo);">INSIGHT MATCH</div>
+        <div style="font-size:16px; font-weight:700; margin-top:2px;">Love Languages</div>
+
+        <div class="lang-row">
+          <span>You: Words of Affirmation</span>
+          <div class="progress-track" style="background:var(--indigo-light);">
+            <div class="progress-fill" style="width:80%; background:var(--indigo);"></div>
+          </div>
+        </div>
+
+        <div class="lang-row">
+          <span>Sam: Quality Time</span>
+          <div class="progress-track" style="background:var(--pink-light);">
+            <div class="progress-fill" style="width:68%; background:var(--pink);"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; gap:12px; align-items:center; margin-bottom:12px;">
+          <div class="icon-box" style="width:48px; height:48px; background:var(--yellow-light); font-size:20px;">💡</div>
+          <div>
+            <div style="font-size:15px; font-weight:700;">Constructive Conflict 101</div>
+            <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">3-min interactive scenario • Step 2 of 4</div>
+          </div>
+        </div>
+        <button class="btn btn-gray" onclick="alert('Lesson player will open here in v2!')">Continue Lesson</button>
+      </div>
+
+      <div class="card">
+        <div style="font-size:15px; font-weight:700;">Shared Boundaries & Agreements</div>
+        <div style="font-size:12px; color:var(--text-muted); margin:2px 0 12px;">4 Active Agreements • Last updated 3d ago</div>
+        <button class="btn btn-indigo-soft" onclick="alert('1. Phones away during dinner\n2. Weekly Sunday check-in')">View Boundaries</button>
+      </div>
+    </div>
+
+    <!-- BOTTOM NAVIGATION -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" onclick="switchTab('home', this)">Home</button>
+      <button class="nav-item" onclick="switchTab('memories', this)">Memories</button>
+      <button class="nav-item" onclick="switchTab('dates', this)">Dates</button>
+      <button class="nav-item" onclick="switchTab('us', this)">Us</button>
+    </nav>
+  </div>
+
+  <script>
+    // 1. Tab Navigation
+    function switchTab(tabName, btn) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + tabName).classList.add('active');
+      btn.classList.add('active');
+      window.scrollTo(0, 0);
+    }
+
+    // 2. Virtual Garden XP (Saved in localStorage)
+    let xp = parseInt(localStorage.getItem('garden_xp') || '65');
+    let level = parseInt(localStorage.getItem('garden_lvl') || '4');
+    updateGardenUI();
+
+    function waterPlant() {
+      xp += 5;
+      if (xp >= 100) {
+        xp -= 100;
+        level += 1;
+      }
+      localStorage.setItem('garden_xp', xp);
+      localStorage.setItem('garden_lvl', level);
+      updateGardenUI();
+    }
+
+    function updateGardenUI() {
+      document.getElementById('garden-level').textContent = `Level ${level} Sprout • ${xp}/100 XP`;
+      document.getElementById('garden-bar').style.width = xp + '%';
+    }
+
+    // 3. Daily Micro-Moment Reply
+    const savedReply = localStorage.getItem('micro_moment');
+    if (savedReply) showMoment(savedReply);
+
+    function saveMoment(e) {
+      e.preventDefault();
+      const val = document.getElementById('moment-input').value.trim();
+      if (!val) return;
+      localStorage.setItem('micro_moment', val);
+      document.getElementById('moment-input').value = '';
+      showMoment(val);
+    }
+
+    function showMoment(text) {
+      const box = document.getElementById('moment-display');
+      box.style.display = 'block';
+      box.textContent = 'You: "' + text + '"';
+    }
+
+    // 4. Shared Pomodoro Timer
+    let seconds = 25 * 60;
+    let timerInterval = null;
+
+    function toggleTimer() {
+      const btn = document.getElementById('timer-btn');
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        btn.textContent = 'Resume Session';
+      } else {
+        btn.textContent = 'Pause Session';
+        timerInterval = setInterval(() => {
+          if (seconds > 0) {
+            seconds--;
+            renderTimer();
+          } else {
+            clearInterval(timerInterval);
+          }
+        }, 1000);
+      }
+    }
+
+    function setBreak() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      seconds = 5 * 60;
+      document.getElementById('timer-btn').textContent = 'Start Break';
+      renderTimer();
+    }
+
+    function renderTimer() {
+      const m = String(Math.floor(seconds / 60)).padStart(2, '0');
+      const s = String(seconds % 60).padStart(2, '0');
+      document.getElementById('timer-text').textContent = `${m}:${s}`;
+    }
+
+    // 5. Dates Sub-Tab & Randomizer
+    function switchDateTab(view) {
+      document.getElementById('seg-ideas').classList.toggle('active', view === 'ideas');
+      document.getElementById('seg-log').classList.toggle('active', view === 'log');
+      document.getElementById('date-ideas-view').style.display = view === 'ideas' ? 'block' : 'none';
+      document.getElementById('date-log-view').style.display = view === 'log' ? 'block' : 'none';
+    }
+
+    const ideas = [
+      "Stargazing with hot cocoa",
+      "Build a living room blanket fort",
+      "Cook a 3-course meal blindfolded",
+      "Late-night drive with a shared playlist",
+      "Board game tournament at a cafe"
+    ];
+
+    function rollRandomDate() {
+      const pick = ideas[Math.floor(Math.random() * ideas.length)];
+      document.getElementById('random-date-result').textContent = "Idea: " + pick;
+    }
+  </script>
+</body>
+</html>
